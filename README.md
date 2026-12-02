@@ -8,6 +8,17 @@ Bạn chọn chủ đề, công cụ và mục tiêu chất lượng cho app. Ru
 
 ![Năm thứ bắt buộc: dataset, model, đo, app, report](assets/journey.svg)
 
+## Bài làm trong repo này
+
+Repo hiện thực bài toán phân loại ảnh thành 10 lớp bằng EfficientNet-B0 fine-tune trên Kaggle. Báo cáo, log và đánh giá dữ liệu chưa nhãn nằm trong [REPORT.md](REPORT.md); sơ đồ luồng và hướng dẫn demo ở [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Chạy app local với:
+
+```powershell
+python -m pip install -r requirements-app.txt
+streamlit run app.py
+```
+
+Demo cần checkpoint `mobilenetv3_results/models/best_efficientnet_b0.pth`. Độ chính xác 93,79% trong báo cáo là validation; 3.000 ảnh test chưa nhãn nên không có accuracy test.
+
 ## Bắt đầu
 
 Cài Git và Python 3.10 trở lên. Cài thư viện train và chạy app theo công cụ bạn chọn.

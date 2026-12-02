@@ -1,0 +1,26 @@
+Evaluation status
+=================
+
+Unlabeled test images: 3000
+Test predictions reported by the Kaggle run: 3000
+Test accuracy / macro F1: not computable (no ground-truth labels were provided)
+
+Validation results (not test results)
+=====================================
+
+Selected checkpoint: EfficientNet-B0, epoch 5
+Validation images: 1400 (140 per class)
+Validation accuracy: 0.9378571429 (1313 / 1400)
+Validation macro F1: 0.9376
+Lowest class recall in the supplied report: dog 0.857
+Next-lowest class recall in the supplied report: cat 0.893
+
+The supplied Kaggle output says predictions were written to
+/kaggle/working/docs/test_predictions.csv, but that CSV was not included in the
+local results archive. Re-run the prediction cell in the training notebook to
+recreate it. These predicted labels are not test ground truth and must not be
+used to claim test accuracy.
+
+To reproduce the labeled validation evaluation, run the validation section of
+Huấn luyện mô hình.ipynb with the same dataset version, seed, split, transform,
+and checkpoint. The reported class-wise metrics are transcribed in REPORT.md.

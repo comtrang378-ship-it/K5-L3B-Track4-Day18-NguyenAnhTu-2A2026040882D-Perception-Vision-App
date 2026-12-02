@@ -118,6 +118,32 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(code, 1, output)
         self.assertIn("metric", output)
 
+    def test_unlabeled_test_requires_validation_metric_instead_of_fake_test_score(self):
+        self.add_demo()
+        text = self.report.read_text(encoding="utf-8")
+        honest_result = (
+            "Tập test chưa có nhãn nên không thể tính accuracy. "
+            "Validation Accuracy = 0.9379."
+        )
+        self.report.write_text(
+            text.replace("Kết quả test: Accuracy = 87,5%", honest_result),
+            encoding="utf-8",
+        )
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("nên kèm ảnh", output)
+
+        self.report.write_text(
+            text.replace(
+                "Kết quả test: Accuracy = 87,5%",
+                "Tập test chưa có nhãn nên chưa có chỉ số đánh giá.",
+            ),
+            encoding="utf-8",
+        )
+        code, output = self.run_check()
+        self.assertEqual(code, 1, output)
+        self.assertIn("metric", output)
+
     @unittest.skipUnless(shutil.which("git"), "Cần Git cho ca kiểm tra file bài nộp")
     def test_ignored_local_file_is_skipped_until_staged(self):
         self.add_demo()

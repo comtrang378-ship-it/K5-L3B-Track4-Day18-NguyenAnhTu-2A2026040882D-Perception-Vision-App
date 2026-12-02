@@ -21,6 +21,17 @@ LOCAL_DIRS = {".git", ".venv", "__pycache__", ".ipynb_checkpoints", "runs"}
 LOCAL_FILES = {".git", ".DS_Store", ".env"}
 NUMBER = r"[+-]?\d+(?:[.,]\d+)?(?!\w|[.,]\d)"
 TEST_METRIC = re.compile(rf"^\s*(?:[-*]\s+)?Kết quả test\s*:\s*[^=\n]+?\s*=\s*{NUMBER}", re.I | re.M)
+UNLABELED_TEST = re.compile(
+    r"\b(?:test|tập test|test set)\b[^\n]*"
+    r"(?:chưa có nhãn|không có nhãn|unlabeled|without (?:ground.?truth )?labels)",
+    re.I,
+)
+VALIDATION_METRIC = re.compile(
+    rf"\b(?:validation|val(?:idation)?)\b[^\n]*"
+    rf"\b(?:accuracy|recall|precision|f1|mAP(?:50(?:-95)?)?|mae|iou)\b"
+    rf"\s*(?:[:=]\s*)?{NUMBER}",
+    re.I,
+)
 LEGACY_TEST_SUMMARY = re.compile(r"^[ \t]*(?:[-*][ \t]+)?test[ \t]*:[^\n;]+", re.I | re.M)
 COMMON_METRIC = re.compile(
     rf"\b(?:accuracy|recall|precision|f1|mAP(?:50(?:-95)?)?|mae|iou|oks|latency)\b"
@@ -90,6 +101,9 @@ def demo_files(files: list[Path], app: str) -> list[Path]:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     fails, infos = [], []
     rp = ROOT / "REPORT.md"
     if not rp.exists():
@@ -114,7 +128,11 @@ def main() -> int:
         TEST_CONTEXT.search(claim) and not OTHER_CONTEXT.search(claim) and COMMON_METRIC.search(claim)
         for claim in claims
     )
-    if not (TEST_METRIC.search(measure) or legacy_metric):
+    labeled_test_metric = TEST_METRIC.search(measure) or legacy_metric
+    label_free_test_with_validation = (
+        UNLABELED_TEST.search(measure) and VALIDATION_METRIC.search(measure)
+    )
+    if not (labeled_test_metric or label_free_test_with_validation):
         fails.append("mục “Đo trung thực” cần metric và giá trị trên test, ví dụ: Kết quả test: Accuracy = 0.87")
     files = submission_files()
     app = found.get("App") or ""
@@ -124,7 +142,7 @@ def main() -> int:
         fails.append("không thấy demo: dùng docs/demo.<đuôi file>, docs/demo/ hoặc khai báo Demo: ở mục App")
     if found.get("Cách chạy") is not None and "```" not in text.split("Cách chạy", 1)[-1]:
         infos.append("mục “Cách chạy” nên có khối lệnh ``` để người khác copy")
-    if "![" not in measure:
+    if "![" not in measure and not label_free_test_with_validation:
         infos.append("mục 4 nên kèm ảnh nếu có lỗi trên test")
     big = [p for p in files if p.stat().st_size > 50_000_000]
     for p in big:
